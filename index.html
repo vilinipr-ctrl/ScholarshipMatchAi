@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScholarMatch AI – Smart Scholarship Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ AUTH OVERLAY ============ -->
+<div id="authOverlay" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-icon">🎓</div>
+      <h1>ScholarMatch <span>AI</span></h1>
+      <p class="auth-tagline">Find Your Perfect Scholarship</p>
+    </div>
+    
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')" data-i18n="login">Login</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')" data-i18n="register">Register</button>
+    </div>
+    
+    <div id="loginForm">
+      <div class="form-group">
+        <label data-i18n="username">Username</label>
+        <input type="text" id="loginUsername" placeholder="Enter any username" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="password">Password</label>
+        <input type="password" id="loginPassword" placeholder="Enter any password" />
+      </div>
+      <button class="btn-primary full-width" onclick="handleLogin()" data-i18n="login_btn">Login to Continue</button>
+      <p class="auth-note" data-i18n="any_credentials">✨ Any username & password works – just explore!</p>
+    </div>
+    
+    <div id="registerForm" style="display:none">
+      <div class="form-group">
+        <label data-i18n="full_name">Full Name</label>
+        <input type="text" id="regName" placeholder="Your full name" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="email">Email</label>
+        <input type="email" id="regEmail" placeholder="your@email.com" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="username">Username</label>
+        <input type="text" id="regUsername" placeholder="Choose a username" />
+      </div>
+      <div class="form-group">
+        <label data-i18n="password">Password</label>
+        <input type="password" id="regPassword" placeholder="Choose a password" />
+      </div>
+      <button class="btn-primary full-width" onclick="handleRegister()" data-i18n="create_account">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="mainApp" style="display:none">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="nav-brand">
+      <span class="nav-logo">🎓</span>
+      <span class="nav-title">ScholarMatch <span class="ai-tag">AI</span></span>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button onclick="changeLang('en')" class="lang-btn active" id="langEn">EN</button>
+        <button onclick="changeLang('hi')" class="lang-btn" id="langHi">हि</button>
+        <button onclick="changeLang('ta')" class="lang-btn" id="langTa">த</button>
+      </div>
+      <div class="user-pill" onclick="showPage('dashboard')">
+        <span class="user-avatar">👤</span>
+        <span id="navUserName">User</span>
+      </div>
+      <button class="btn-logout" onclick="handleLogout()">↩</button>
+    </div>
+  </nav>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <nav class="sidebar-nav">
+      <a class="nav-item active" onclick="showPage('dashboard')" data-page="dashboard">
+        <span class="nav-icon">🏠</span><span class="nav-label" data-i18n="dashboard">Dashboard</span>
+      </a>
+      <a class="nav-item" onclick="showPage('profile')" data-page="profile">
+        <span class="nav-icon">👤</span><span class="nav-label" data-i18n="my_profile">My Profile</span>
+      </a>
+      <a class="nav-item" onclick="showPage('scholarships')" data-page="scholarships">
+        <span class="nav-icon">🎓</span><span class="nav-label" data-i18n="scholarships">Scholarships</span>
+      </a>
+      <a class="nav-item" onclick="showPage('tracker')" data-page="tracker">
+        <span class="nav-icon">📊</span><span class="nav-label" data-i18n="tracker">Tracker</span>
+      </a>
+      <a class="nav-item" onclick="showPage('documents')" data-page="documents">
+        <span class="nav-icon">📁</span><span class="nav-label" data-i18n="documents">Documents</span>
+      </a>
+      <a class="nav-item" onclick="showPage('fraud')" data-page="fraud">
+        <span class="nav-icon">🛡️</span><span class="nav-label" data-i18n="fraud_check">Fraud Check</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- PAGE CONTENT -->
+  <main class="page-content">
+
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <section id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h2 data-i18n="welcome_back">Welcome back, <span id="dashUserName">Scholar</span>! 👋</h2>
+        <p data-i18n="dashboard_subtitle">Your scholarship journey starts here</p>
+      </div>
+
+      <div id="profileBanner" class="alert-banner" style="display:none">
+        <span>📝</span>
+        <span data-i18n="complete_profile_banner">Complete your profile to discover scholarships tailored for you!</span>
+        <button class="btn-sm" onclick="showPage('profile')" data-i18n="complete_now">Complete Now</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card teal">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-value" id="statEligible">—</div>
+          <div class="stat-label" data-i18n="eligible_scholarships">Eligible Scholarships</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">📋</div>
+          <div class="stat-value" id="statApplications">—</div>
+          <div class="stat-label" data-i18n="applications_submitted">Applications</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">📁</div>
+          <div class="stat-value" id="statDocs">—%</div>
+          <div class="stat-label" data-i18n="doc_readiness">Doc Readiness</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-value" id="statDeadlines">—</div>
+          <div class="stat-label" data-i18n="urgent_deadlines">Urgent Deadlines</div>
+        </div>
+      </div>
+
+      <div class="dashboard-grid">
+        <div class="dash-card">
+          <h3 data-i18n="quick_actions">Quick Actions</h3>
+          <div class="quick-actions">
+            <button class="quick-btn" onclick="showPage('profile')">
+              <span>👤</span><span data-i18n="update_profile">Update Profile</span>
+            </button>
+            <button class="quick-btn" onclick="findScholarships()">
+              <span>🔍</span><span data-i18n="find_scholarships">Find Scholarships</span>
+            </button>
+            <button class="quick-btn" onclick="showPage('documents')">
+              <span>📁</span><span data-i18n="upload_docs">Upload Docs</span>
+            </button>
+            <button class="quick-btn" onclick="showPage('fraud')">
+              <span>🛡️</span><span data-i18n="check_fraud">Check Fraud</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <h3 data-i18n="upcoming_deadlines">⏰ Upcoming Deadlines</h3>
+          <div id="deadlineList" class="deadline-list">
+            <p class="muted" data-i18n="find_scholarships_first">Find scholarships first to see deadlines</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <h3 data-i18n="your_top_matches">🏆 Your Top Matches</h3>
+          <div id="topMatchesList">
+            <p class="muted" data-i18n="complete_profile_to_see">Complete profile to see matches</p>
+          </div>
+        </div>
+
+        <div class="dash-card">
+          <h3 data-i18n="doc_readiness">📁 Document Readiness</h3>
+          <div class="progress-ring-container">
+            <div class="progress-ring">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e2e8f0" stroke-width="8"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#38b2ac" stroke-width="8"
+                  stroke-dasharray="251.2" id="docRingProgress" stroke-dashoffset="251.2"
+                  stroke-linecap="round" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div class="ring-text"><span id="docRingPct">0%</span></div>
+            </div>
+          </div>
+          <button class="btn-outline" onclick="showPage('documents')" data-i18n="manage_docs">Manage Documents</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PROFILE PAGE ===== -->
+    <section id="page-profile" class="page">
+      <div class="page-header">
+        <h2 data-i18n="my_profile">My Profile</h2>
+        <p data-i18n="profile_subtitle">Fill in your details to get personalized scholarship matches</p>
+      </div>
+
+      <div class="profile-container">
+        <!-- View Mode -->
+        <div id="profileView" style="display:none">
+          <div class="profile-view-card">
+            <div class="profile-view-header">
+              <div class="profile-avatar">👤</div>
+              <div>
+                <h3 id="pvName"></h3>
+                <span class="profile-badge" id="pvLevel"></span>
+              </div>
+              <button class="btn-edit" onclick="editProfile()">✏️ <span data-i18n="edit">Edit Profile</span></button>
+            </div>
+            <div class="profile-details-grid" id="profileDetailsGrid"></div>
+          </div>
+          <div class="profile-action-bar">
+            <button class="btn-primary large" onclick="findScholarships()">
+              🔍 <span data-i18n="find_my_scholarships">Find My Scholarships</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Mode -->
+        <div id="profileForm">
+          <div class="step-indicator">
+            <div class="step active" id="step1Ind"><span>1</span><label data-i18n="personal">Personal</label></div>
+            <div class="step-line"></div>
+            <div class="step" id="step2Ind"><span>2</span><label data-i18n="academic">Academic</label></div>
+            <div class="step-line"></div>
+            <div class="step" id="step3Ind"><span>3</span><label data-i18n="financial">Financial</label></div>
+          </div>
+
+          <!-- Step 1: Personal -->
+          <div id="formStep1" class="form-step active">
+            <h3 data-i18n="personal_details">Personal Details</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-i18n="full_name">Full Name *</label>
+                <input type="text" id="pName" placeholder="Your full name" />
+              </div>
+              <div class="form-group">
+                <label data-i18n="email">Email</label>
+                <input type="email" id="pEmail" placeholder="your@email.com" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-i18n="gender">Gender *</label>
+                <select id="pGender">
+                  <option value="">Select gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="state">State *</label>
+                <select id="pState">
+                  <option value="">Select state</option>
+                  <option>Andhra Pradesh</option><option>Arunachal Pradesh</option><option>Assam</option>
+                  <option>Bihar</option><option>Chhattisgarh</option><option>Goa</option>
+                  <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option>
+                  <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option>
+                  <option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+                  <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option>
+                  <option>Odisha</option><option>Punjab</option><option>Rajasthan</option>
+                  <option>Sikkim</option><option>Tamil Nadu</option><option>Telangana</option>
+                  <option>Tripura</option><option>Uttar Pradesh</option><option>Uttarakhand</option>
+                  <option>West Bengal</option><option>Delhi</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-i18n="category">Category *</label>
+              <div class="radio-group">
+                <label class="radio-option"><input type="radio" name="category" value="General" /> General</label>
+                <label class="radio-option"><input type="radio" name="category" value="SC" /> SC</label>
+                <label class="radio-option"><input type="radio" name="category" value="ST" /> ST</label>
+                <label class="radio-option"><input type="radio" name="category" value="OBC" /> OBC</label>
+                <label class="radio-option"><input type="radio" name="category" value="Minority" /> Minority</label>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-primary" onclick="nextStep(2)">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Academic -->
+          <div id="formStep2" class="form-step">
+            <h3 data-i18n="academic_details">Academic Details</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label data-i18n="education_level">Education Level *</label>
+                <select id="pLevel">
+                  <option value="">Select level</option>
+                  <option value="10th">Class 10th</option>
+                  <option value="12th">Class 12th</option>
+                  <option value="UG">Undergraduate (UG)</option>
+                  <option value="PG">Postgraduate (PG)</option>
+                  <option value="PhD">PhD / Research</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label data-i18n="marks_pct">Marks / Percentage *</label>
+                <input type="number" id="pMarks" min="0" max="100" placeholder="e.g. 75" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label data-i18n="stream">Stream / Course *</label>
+              <select id="pStream">
+                <option value="">Select stream</option>
+                <option value="Science">Science</option>
+                <option value="Arts">Arts / Humanities</option>
+                <option value="Commerce">Commerce</option>
+                <option value="Engineering">Engineering / Technology</option>
+                <option value="Medical">Medical / Health Sciences</option>
+                <option value="Law">Law</option>
+                <option value="Management">Management / Business</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="pFirstGrad" />
+                <span data-i18n="first_graduate">I am the first graduate in my family</span>
+              </label>
+            </div>
+            <div class="form-actions">
+              <button class="btn-outline" onclick="prevStep(1)">← Back</button>
+              <button class="btn-primary" onclick="nextStep(3)">Next →</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Financial -->
+          <div id="formStep3" class="form-step">
+            <h3 data-i18n="financial_details">Financial Details</h3>
+            <div class="form-group">
+              <label data-i18n="annual_income">Annual Family Income (₹) *</label>
+              <input type="number" id="pIncome" min="0" placeholder="e.g. 150000" />
+              <div class="income-brackets">
+                <button class="income-chip" onclick="setIncome(50000)">Below ₹50K</button>
+                <button class="income-chip" onclick="setIncome(100000)">₹1 Lakh</button>
+                <button class="income-chip" onclick="setIncome(250000)">₹2.5 Lakh</button>
+                <button class="income-chip" onclick="setIncome(500000)">₹5 Lakh</button>
+                <button class="income-chip" onclick="setIncome(800000)">₹8 Lakh</button>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-outline" onclick="prevStep(2)">← Back</button>
+              <button class="btn-primary" onclick="saveProfile()" data-i18n="save_profile">Save Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SCHOLARSHIPS PAGE ===== -->
+    <section id="page-scholarships" class="page">
+      <div class="page-header">
+        <h2 data-i18n="scholarship_results">Scholarship Matches</h2>
+        <p data-i18n="ranked_for_you">Ranked and personalized for your profile</p>
+      </div>
+      
+      <div class="scholarship-toolbar">
+        <div class="filter-chips">
+          <button class="filter-chip active" onclick="filterScholarships('all')" data-i18n="all">All</button>
+          <button class="filter-chip" onclick="filterScholarships('eligible')" data-i18n="eligible">Eligible</button>
+          <button class="filter-chip" onclick="filterScholarships('urgent')" data-i18n="urgent">Urgent</button>
+          <button class="filter-chip" onclick="filterScholarships('high-match')" data-i18n="high_match">High Match</button>
+        </div>
+        <div class="search-box">
+          <input type="text" id="scholarshipSearch" placeholder="Search scholarships..." oninput="searchScholarships()" />
+        </div>
+      </div>
+
+      <div id="scholarshipsGrid" class="scholarships-grid">
+        <div class="empty-state">
+          <div class="empty-icon">🎓</div>
+          <p data-i18n="complete_profile_first">Complete your profile and click "Find Scholarships" to see matches</p>
+          <button class="btn-primary" onclick="showPage('profile')" data-i18n="go_to_profile">Go to Profile</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TRACKER PAGE ===== -->
+    <section id="page-tracker" class="page">
+      <div class="page-header">
+        <h2 data-i18n="application_tracker">Application Tracker</h2>
+        <p data-i18n="track_your_applications">Track all your scholarship applications</p>
+      </div>
+      
+      <div id="trackerContent" class="tracker-content">
+        <div class="empty-state">
+          <div class="empty-icon">📊</div>
+          <p data-i18n="no_applications_yet">No applications yet. Apply to scholarships to track them here!</p>
+          <button class="btn-primary" onclick="showPage('scholarships')" data-i18n="browse_scholarships">Browse Scholarships</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DOCUMENTS PAGE ===== -->
+    <section id="page-documents" class="page">
+      <div class="page-header">
+        <h2 data-i18n="document_manager">Document Manager</h2>
+        <p data-i18n="upload_manage_docs">Upload and manage your scholarship documents</p>
+      </div>
+
+      <div class="doc-readiness-banner">
+        <div class="readiness-info">
+          <h3 data-i18n="doc_readiness_score">Document Readiness Score</h3>
+          <div class="readiness-bar-container">
+            <div class="readiness-bar" id="readinessBar" style="width:0%"></div>
+          </div>
+          <p id="readinessText">0% complete</p>
+        </div>
+      </div>
+
+      <div class="doc-upload-section">
+        <h3 data-i18n="upload_document">Upload Document</h3>
+        <div class="upload-area" id="uploadArea">
+          <div class="upload-icon">📂</div>
+          <p data-i18n="drag_drop">Drag & drop files or click to browse</p>
+          <select id="docType" class="doc-type-select">
+            <option value="">Select Document Type</option>
+            <option value="Aadhaar Card">Aadhaar Card</option>
+            <option value="Income Certificate">Income Certificate</option>
+            <option value="Marksheet">Marksheet</option>
+            <option value="Bank Passbook">Bank Passbook</option>
+            <option value="Category Certificate">Category Certificate</option>
+            <option value="Admission Letter">Admission Letter</option>
+            <option value="Passport Photo">Passport Photo</option>
+            <option value="Domicile Certificate">Domicile Certificate</option>
+            <option value="Other">Other</option>
+          </select>
+          <input type="file" id="fileInput" style="display:none" onchange="uploadDocument()" accept=".pdf,.jpg,.jpeg,.png" />
+          <button class="btn-primary" onclick="document.getElementById('fileInput').click()" data-i18n="choose_file">Choose File</button>
+        </div>
+      </div>
+
+      <div class="doc-requirements">
+        <h3 data-i18n="required_documents">Required Documents Checklist</h3>
+        <div id="docChecklist" class="doc-checklist"></div>
+      </div>
+
+      <div class="uploaded-docs">
+        <h3 data-i18n="uploaded_documents">Uploaded Documents</h3>
+        <div id="docList" class="doc-list">
+          <p class="muted" data-i18n="no_docs_uploaded">No documents uploaded yet</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== FRAUD PAGE ===== -->
+    <section id="page-fraud" class="page">
+      <div class="page-header">
+        <h2 data-i18n="fraud_detection">🛡️ Fraud Detection</h2>
+        <p data-i18n="fraud_subtitle">Check if a scholarship or website is genuine or fraudulent</p>
+      </div>
+
+      <div class="fraud-container">
+        <div class="fraud-input-section">
+          <label data-i18n="enter_scholarship_info">Enter scholarship name, description, or URL to analyze:</label>
+          <textarea id="fraudInput" rows="5" placeholder="Paste the scholarship name, description, website URL, or any details here...&#10;&#10;Examples:&#10;• https://scholarships.gov.in&#10;• 'Win ₹50,000 scholarship! No application needed, just pay ₹500 processing fee'&#10;• scholarship-lottery-2024.xyz"></textarea>
+          <button class="btn-primary" onclick="checkFraud()" data-i18n="analyze_now">🔍 Analyze Now</button>
+        </div>
+
+        <div id="fraudResult" class="fraud-result" style="display:none"></div>
+
+        <div class="fraud-tips">
+          <h3 data-i18n="red_flags">🚨 Red Flags to Watch For</h3>
+          <div class="tips-grid">
+            <div class="tip-card danger">
+              <span>💸</span>
+              <p data-i18n="tip_fee">Asks for upfront payment or processing fee</p>
+            </div>
+            <div class="tip-card danger">
+              <span>🎰</span>
+              <p data-i18n="tip_lottery">Lottery-style selection or "guaranteed" scholarship</p>
+            </div>
+            <div class="tip-card danger">
+              <span>📱</span>
+              <p data-i18n="tip_whatsapp">Contact only via WhatsApp or unofficial channels</p>
+            </div>
+            <div class="tip-card danger">
+              <span>🔗</span>
+              <p data-i18n="tip_domain">Suspicious domain (.xyz, .tk, .ml extensions)</p>
+            </div>
+            <div class="tip-card safe">
+              <span>✅</span>
+              <p data-i18n="tip_gov">Official .gov.in or .ac.in domains = Safe</p>
+            </div>
+            <div class="tip-card safe">
+              <span>🆓</span>
+              <p data-i18n="tip_free">Genuine scholarships are always FREE to apply</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- end page-content -->
+</div><!-- end mainApp -->
+
+<!-- ============ SCHOLARSHIP DETAIL MODAL ============ -->
+<div id="scholarshipModal" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeScholarshipModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- ============ AI CHATBOT ============ -->
+<div id="chatbot" class="chatbot-container">
+  <div id="chatWindow" class="chat-window" style="display:none">
+    <div class="chat-header">
+      <span>🤖 ScholarBot</span>
+      <button onclick="toggleChat()">✕</button>
+    </div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg bot">
+        <span class="msg-avatar">🤖</span>
+        <div class="msg-bubble">👋 Hi! I'm ScholarBot. Ask me anything about scholarships, eligibility, documents, or deadlines!</div>
+      </div>
+    </div>
+    <div class="chat-input-area">
+      <input type="text" id="chatInput" placeholder="Ask me anything..." onkeydown="if(event.key==='Enter') sendChat()" />
+      <button onclick="sendChat()">➤</button>
+    </div>
+  </div>
+  <button class="chat-fab" onclick="toggleChat()">
+    <span id="chatIcon">💬</span>
+  </button>
+</div>
+
+<!-- ============ TOAST NOTIFICATION ============ -->
+<div id="toast" class="toast"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
